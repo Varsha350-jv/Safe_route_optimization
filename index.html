@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UrbanFlow | Smart City Route Optimization</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Leaflet Map Library -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">U</div>
+            <div>
+                <h2>UrbanFlow</h2>
+                <small>SMART CITY NETWORK</small>
+            </div>
+        </div>
+
+        <div class="menu-label">WORKSPACE</div>
+
+        <button class="nav-btn active" onclick="showPage('dashboard',this)">
+            ◈ Dashboard
+        </button>
+
+        <button class="nav-btn" onclick="showPage('locations',this)">
+            ◎ Locations
+        </button>
+
+        <button class="nav-btn" onclick="showPage('roads',this)">
+            ⇄ Road Network
+        </button>
+
+        <button class="nav-btn" onclick="showPage('routes',this)">
+            ➜ Route Optimization
+        </button>
+
+        <button class="nav-btn" onclick="showPage('analysis',this)">
+            ▦ Graph Analysis
+        </button>
+
+        <div class="sidebar-bottom">
+            <div class="status-dot"></div>
+            <span>Network System Online</span>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 id="pageTitle">Dashboard</h1>
+                <p>Smart City Route Optimization System</p>
+            </div>
+
+            <div class="top-right">
+                <span class="live-badge">● LIVE SYSTEM</span>
+                <div class="avatar">UF</div>
+            </div>
+        </header>
+
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page active">
+
+            <div class="welcome">
+                <div>
+                    <h2>City Network Overview</h2>
+                    <p>Monitor and optimize your city's road network.</p>
+                </div>
+                <button class="primary-btn" onclick="showPage('routes')">
+                    Find a Route →
+                </button>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Locations</span>
+                    <h2 id="locationCount">0</h2>
+                    <small>Graph vertices</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Total Roads</span>
+                    <h2 id="roadCount">0</h2>
+                    <small>Graph edges</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Network Connections</span>
+                    <h2 id="connectionCount">0</h2>
+                    <small>Road connections</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Network Status</span>
+                    <h2 id="networkStatus">--</h2>
+                    <small>Connectivity analysis</small>
+                </div>
+
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>City Network Map</h2>
+                    <p>Visual representation of locations and roads</p>
+                </div>
+
+                <div class="view-controls">
+                    <button class="small-btn active" id="mapBtn"
+                        onclick="switchView('map')">Map View</button>
+
+                    <button class="small-btn" id="graphBtn"
+                        onclick="switchView('graph')">Graph View</button>
+                </div>
+            </div>
+
+            <div id="map"></div>
+
+            <div id="graphView" class="graph-view hidden">
+                <svg id="graphSvg" viewBox="0 0 900 500"></svg>
+            </div>
+
+            <div class="legend">
+                <span><i class="legend-dot blue"></i> Location</span>
+                <span><i class="legend-dot green"></i> Selected Route</span>
+                <span><i class="legend-dot gray"></i> Road</span>
+            </div>
+
+        </section>
+
+
+        <!-- LOCATIONS -->
+        <section id="locations" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Location Management</h2>
+                    <p>Add and manage city locations (vertices).</p>
+                </div>
+            </div>
+
+            <div class="panel">
+
+                <h3>Add New Location</h3>
+
+                <div class="form-grid">
+
+                    <div>
+                        <label>Location Name</label>
+                        <input id="locationName"
+                            placeholder="e.g. City Hospital">
+                    </div>
+
+                    <div>
+                        <label>Location Type</label>
+                        <select id="locationType">
+                            <option>Hospital</option>
+                            <option>School</option>
+                            <option>Railway Station</option>
+                            <option>Bus Station</option>
+                            <option>Airport</option>
+                            <option>Mall</option>
+                            <option>Junction</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Latitude</label>
+                        <input id="latitude" type="number" step="any"
+                            placeholder="12.9716">
+                    </div>
+
+                    <div>
+                        <label>Longitude</label>
+                        <input id="longitude" type="number" step="any"
+                            placeholder="77.5946">
+                    </div>
+
+                </div>
+
+                <button class="primary-btn" onclick="addLocation()">
+                    + Add Location
+                </button>
+
+            </div>
+
+            <div class="panel">
+                <h3>All Locations</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="locationTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ROADS -->
+        <section id="roads" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Road Network Management</h2>
+                    <p>Create connections between city locations (edges).</p>
+                </div>
+            </div>
+
+            <div class="panel">
+
+                <h3>Add Road Connection</h3>
+
+                <div class="form-grid">
+
+                    <div>
+                        <label>Starting Location</label>
+                        <select id="roadFrom"></select>
+                    </div>
+
+                    <div>
+                        <label>Destination</label>
+                        <select id="roadTo"></select>
+                    </div>
+
+                    <div>
+                        <label>Distance (km)</label>
+                        <input id="roadDistance" type="number"
+                            min="0.1" step="0.1" placeholder="5">
+                    </div>
+
+                    <div>
+                        <label>Road Direction</label>
+                        <select id="roadDirection">
+                            <option value="two">Two-way</option>
+                            <option value="one">One-way</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button class="primary-btn" onclick="addRoad()">
+                    + Add Road
+                </button>
+
+            </div>
+
+            <div class="panel">
+                <h3>Road Connections</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Distance</th>
+                                <th>Direction</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roadTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ROUTES -->
+        <section id="routes" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Route Optimization</h2>
+                    <p>Calculate optimal routes using graph algorithms.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+
+                <h3>Find Shortest Route</h3>
+
+                <div class="form-grid">
+
+                    <div>
+                        <label>Starting Location</label>
+                        <select id="routeStart"></select>
+                    </div>
+
+                    <div>
+                        <label>Destination</label>
+                        <select id="routeEnd"></select>
+                    </div>
+
+                </div>
+
+                <button class="primary-btn" onclick="findShortestRoute()">
+                    Calculate Shortest Route
+                </button>
+
+                <div id="routeResult" class="result-box">
+                    Select two locations to calculate a route.
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>Graph Traversal</h3>
+                <p>Explore the network using BFS and DFS.</p>
+
+                <label>Starting Location</label>
+                <select id="traversalStart"></select>
+
+                <div class="button-row">
+                    <button class="secondary-btn"
+                        onclick="traverse('BFS')">Run BFS</button>
+
+                    <button class="secondary-btn"
+                        onclick="traverse('DFS')">Run DFS</button>
+                </div>
+
+                <div id="traversalResult" class="result-box">
+                    Traversal results will appear here.
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ANALYSIS -->
+        <section id="analysis" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Graph Analysis</h2>
+                    <p>Analyze the structure and connectivity of the city network.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Network Statistics</h3>
+
+                <div id="analysisResult" class="analysis-grid"></div>
+
+                <button class="primary-btn" onclick="showAnalysis()">
+                    Refresh Analysis
+                </button>
+            </div>
+
+            <div class="panel">
+                <h3>Location Degree Analysis</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Location</th>
+                                <th>In-degree</th>
+                                <th>Out-degree</th>
+                            </tr>
+                        </thead>
+                        <tbody id="degreeTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
